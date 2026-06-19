@@ -1,0 +1,78 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Мой список дел";
+}
+
+<div class="container mt-5" style="max-width: 700px;">
+    <h2 class="text-center mb-4 text-primary">📝 Мой список дел</h2>
+
+    <div class="card p-4 shadow-sm mb-4">
+        <form asp-page-handler="Save" method="post" id="taskForm">
+            <input type="hidden" asp-for="NewTask.Id" id="taskId" value="0" />
+
+            <div class="input-group">
+                <input asp-for="NewTask.Title" id="taskTitle" class="form-control" placeholder="Что нужно сделать?" required />
+                <button type="submit" class="btn btn-success" id="submitBtn">Добавить</button>
+                <button type="button" class="btn btn-secondary d-none" id="cancelBtn" onclick="resetForm()">Отмена</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm p-3">
+        @if (!Model.TodoTasks.Any())
+        {
+            <p class="text-center text-muted my-3">Задач пока нет. Отличный момент, чтобы добавить первую!</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var task in Model.TodoTasks)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3">
+                        <div class="d-flex align-items-center">
+                            <form asp-page-handler="Toggle" asp-route-id="@task.Id" method="post" class="me-3">
+                                <input type="checkbox" checked="@task.IsCompleted" onchange="this.form.submit()" class="form-check-input style-checkbox" />
+                            </form>
+
+                            <span class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")" id="title-@task.Id">
+                                @task.Title
+                            </span>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="editTask(@task.Id)">✏️</button>
+
+                            <form asp-page-handler="Delete" asp-route-id="@task.Id" method="post" onsubmit="return confirm('Удалить эту задачу?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger ms-1">❌</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        
+        function editTask(id) {
+            var title = document.getElementById('title-' + id).innerText.trim();
+            document.getElementById('taskId').value = id;
+            document.getElementById('taskTitle').value = title;
+            document.getElementById('submitBtn').innerText = 'Сохранить';
+            document.getElementById('submitBtn').className = 'btn btn-primary';
+            document.getElementById('cancelBtn').classList.remove('d-none');
+        }
+
+        
+        function resetForm() {
+            document.getElementById('taskId').value = '0';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('submitBtn').innerText = 'Добавить';
+            document.getElementById('submitBtn').className = 'btn btn-success';
+            document.getElementById('cancelBtn').add('d-none');
+        }
+    </script>
+}
